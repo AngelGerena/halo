@@ -144,7 +144,7 @@ export default {
   "tw.d.event.b": { en: "Each card shows the photo and guest count, whether it's live, and when the gallery closes.", es: "Cada tarjeta muestra fotos e invitados, si está en vivo y cuándo cierra la galería." },
   "tw.d.event.m": { en: "Your first event shows up here as soon as you create it.", es: "Tu primer evento aparece aquí en cuanto lo crees." },
   "tw.d.btns.t": { en: "Quick actions", es: "Acciones rápidas" },
-  "tw.d.btns.b": { en: "Manage opens everything for that event. Live wall opens the photo screen. Copy grabs the guest link to share.", es: "Administrar abre todo de ese evento. Pantalla en vivo abre las fotos en pantalla. Copiar toma el enlace para compartir." },
+  "tw.d.btns.b": { en: "Manage opens everything for that event. Live wall opens the photo screen. Share gallery sends the view-only gallery with the slideshow. Upload link copies the link guests use to add photos.", es: "Administrar abre todo de ese evento. Pantalla abre las fotos en pantalla. Compartir galería envía la galería solo para ver, con la presentación. Enlace subir copia el enlace que usan los invitados para subir fotos." },
   "tw.d.help.t": { en: "Help is always here", es: "La ayuda siempre está aquí" },
   "tw.d.help.b": { en: "Tap Help to replay this tour or turn tips off. Open an event and you'll get a full walkthrough of everything inside.", es: "Toca Ayuda para repetir este recorrido o apagar los consejos. Abre un evento y verás un recorrido completo de todo lo que tiene." },
 
@@ -156,7 +156,7 @@ export default {
   "hint.guest": { en: "See exactly what your guests see", es: "Mira exactamente lo que ven tus invitados" },
   "hint.saveQr": { en: "Download the QR code image", es: "Descarga la imagen del código QR" },
   "hint.card": { en: "Make a printable table card with your QR", es: "Crea una tarjeta de mesa para imprimir con tu QR" },
-  "hint.copy": { en: "Copy the guest link to text or post", es: "Copia el enlace de invitados para enviar o publicar" },
+  "hint.copy": { en: "Copy the upload link guests use to add photos", es: "Copia el enlace que usan los invitados para subir fotos" },
   "hint.slide": { en: "Open the live photo wall in a new tab", es: "Abre la pantalla de fotos en otra pestaña" },
   "hint.gallery": { en: "Open the finished gallery guests will get", es: "Abre la galería final que recibirán tus invitados" },
   "hint.share": { en: "Send the gallery link by text, WhatsApp or social", es: "Envía el enlace de la galería por texto, WhatsApp o redes" },

@@ -11,6 +11,8 @@
 //                                 can't be turned back into the event code.
 //   POST { eventId } (signed in as owner, co-host or admin)
 //                              -> { key, url } the private album link to share.
+//   POST { eventIds: [...] }   -> { links: { [eventId]: url } } for the ones the
+//                                 caller may manage (the dashboard cards).
 import { createClient } from "@supabase/supabase-js";
 import { authenticate, ownsEventOrAdmin } from "./_auth.js";
 import { albumKey, albumUrl, readAlbumKey, isOver } from "./_album.js";
@@ -38,6 +40,14 @@ export async function handler(event) {
     try { b = JSON.parse(event.body || "{}"); } catch {}
     const auth = await authenticate(event);
     if (!auth.ok) return json(401, { error: "Unauthorized" });
+    if (Array.isArray(b.eventIds)) {
+      const ids = [...new Set(b.eventIds.map(String))].slice(0, 200);
+      const links = {};
+      for (const id of ids) {
+        try { if (await ownsEventOrAdmin(supabase, id, auth)) links[id] = albumUrl(id); } catch { /* skip that one */ }
+      }
+      return json(200, { links });
+    }
     if (!b.eventId) return json(400, { error: "eventId required" });
     if (!(await ownsEventOrAdmin(supabase, b.eventId, auth))) return json(403, { error: "Forbidden" });
     try { return json(200, { key: albumKey(b.eventId), url: albumUrl(b.eventId) }); }

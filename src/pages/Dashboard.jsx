@@ -25,6 +25,7 @@ import { useAuth, RequireAuth } from "../lib/auth.jsx";
 import { makeApi } from "../lib/authedFetch.js";
 import { useSiteTheme } from "../lib/siteTheme.js";
 import InviteGate from "../components/CohostInvite.jsx";
+import { shareLink } from "../lib/share.js";
 
 // "Poster Stack" look: every event is a full-bleed poster built from its
 // cover (or its best-rated photo), with a date tile, the name in Anton and
@@ -41,6 +42,7 @@ const I = {
   plus: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>,
   play: <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>,
   link: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" /><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" /></svg>,
+  share: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v13" /><path d="M7 8l5-5 5 5" /><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></svg>,
   check: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>,
 };
 
@@ -94,11 +96,12 @@ const PS_CSS = `
 .ps-stats div{display:flex;flex-direction:column;gap:1px}
 .ps-stats b{font-family:var(--display);font-weight:400;font-size:24px;line-height:1}
 .ps-stats small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#b9b2c4}
-.ps-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ps-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ps-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:999px;padding:0 8px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;text-decoration:none;border:0}
 .ps-btn svg{width:16px;height:16px;flex:none}
 .ps-btn.a{background:var(--gold);color:var(--ps-on);box-shadow:0 10px 24px color-mix(in srgb,var(--gold) 30%,transparent)}
 .ps-btn.g{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.ps-btn.ps-gal{border-color:var(--gold);color:#fff;white-space:normal;line-height:1.1;text-align:center}
 .ps-btn:focus-visible,.poster .open:focus-visible,.ps-new:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px}
 @keyframes psPing{0%{box-shadow:0 0 0 0 var(--gold)}70%,100%{box-shadow:0 0 0 7px transparent}}
 @media(prefers-reduced-motion:reduce){.pill.live::before{animation:none}.poster .bg{transition:none}}
@@ -155,9 +158,19 @@ function useEventInfo(events) {
   return info;
 }
 
-function Poster({ e, info, onOpen }) {
+// galleryUrl: the view-only gallery link (/album/<key>) for this event, or ""
+// while it loads. It opens just the photos and slideshow, never the upload page.
+function Poster({ e, info, onOpen, galleryUrl = "" }) {
   const { t, ev, lang } = useI18n();
   const [copied, setCopied] = useState(false);
+  const [galNote, setGalNote] = useState("");
+  async function shareGallery() {
+    if (!galleryUrl) return;
+    const name = ev(e, "name");
+    const r = await shareLink({ url: galleryUrl, title: name, text: t("sg.shareText").replace("{name}", name) });
+    if (r === "copied") { setGalNote("copied"); setTimeout(() => setGalNote(""), 1800); }
+    else if (r === "failed") { setGalNote("failed"); setTimeout(() => setGalNote(""), 2600); }
+  }
   const url = `${window.location.origin}/e/${e.code}`;
   const tile = dateTile(e, lang);
   // Use the event's own cover right away. Only when there is no cover do we
@@ -216,7 +229,10 @@ function Poster({ e, info, onOpen }) {
         <div className="ps-acts">
           <button className="ps-btn a" onClick={onOpen}>{t("dash.manage")}</button>
           <a className="ps-btn g" href={`/live/${e.code}`} target="_blank" rel="noreferrer">{I.play}{t("dash.wall")}</a>
-          <button className="ps-btn g" onClick={copy} aria-live="polite">{copied ? I.check : I.link}{copied ? t("dash.copied") : t("dash.copy")}</button>
+          <button className="ps-btn g ps-gal" onClick={shareGallery} disabled={!galleryUrl} aria-live="polite" style={{ opacity: galleryUrl ? 1 : 0.6 }}>
+            {galNote === "copied" ? I.check : I.share}{galNote === "copied" ? t("dash.copied") : galNote === "failed" ? t("dash.copyFailedShort") : t("sg.share")}
+          </button>
+          <button className="ps-btn g" onClick={copy} aria-live="polite">{copied ? I.check : I.link}{copied ? t("dash.copied") : t("dash.copyUpload")}</button>
         </div>
         )}
       </div>
@@ -267,6 +283,25 @@ function DashboardInner() {
     } catch {}
   }
   useEffect(() => { loadEvents(); }, []);
+
+  // View-only gallery links for the cards' "Share gallery" button, in one call.
+  const [galleryLinks, setGalleryLinks] = useState({});
+  const idsKey = events.map((e) => e.id).join(",");
+  useEffect(() => {
+    if (!idsKey) return undefined;
+    let alive = true;
+    api.fn("album", { eventIds: idsKey.split(",") })
+      .then((j) => {
+        if (!alive || !j || !j.links) return;
+        const links = {};
+        for (const [id, u] of Object.entries(j.links)) {
+          try { links[id] = `${window.location.origin}${new URL(u).pathname}`; } catch { links[id] = u; }
+        }
+        setGalleryLinks(links);
+      })
+      .catch(() => { /* the button stays off; Manage event has it too */ });
+    return () => { alive = false; };
+  }, [idsKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Co-hosts after the event: straight to the simple Album (no host tools).
   // Owners and co-hosts during the event: the full event view, as before.
@@ -339,7 +374,7 @@ function DashboardInner() {
         ) : events.length === 0 ? (
           <div style={{ gridColumn: "1 / -1" }}><Empty title={t("dash.noEvents.title")} sub={t("dash.noEvents.sub")} /></div>
         ) : (
-          events.map((e, i) => <div key={e.id} data-tour={i === 0 ? "d-event" : undefined} style={{ display: "contents" }}><Poster e={e} info={info[e.id]} onOpen={() => openEvent(e)} /></div>)
+          events.map((e, i) => <div key={e.id} data-tour={i === 0 ? "d-event" : undefined} style={{ display: "contents" }}><Poster e={e} info={info[e.id]} onOpen={() => openEvent(e)} galleryUrl={galleryLinks[e.id] || ""} /></div>)
         )}
       </div>
     </div>
