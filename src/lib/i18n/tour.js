@@ -58,7 +58,7 @@ export default {
   "tw.launch.t": { en: "Slideshow and gallery", es: "Presentación y galería" },
   "tw.launch.b": { en: "Launch live slideshow opens the photo wall in a new tab. View gallery opens the finished gallery your guests will get.", es: "Iniciar presentación abre la pantalla de fotos en otra pestaña. Ver galería abre la galería final que recibirán tus invitados." },
   "tw.share.t": { en: "Share the gallery", es: "Comparte la galería" },
-  "tw.share.b": { en: "Send the gallery link by text, WhatsApp or social media, or copy it. Anyone with the link can see and download the photos.", es: "Envía el enlace de la galería por texto, WhatsApp o redes, o cópialo. Cualquiera con el enlace puede ver y descargar las fotos." },
+  "tw.share.b": { en: "Send the gallery link by text, WhatsApp or social media, or copy it. It opens a view-only gallery with the slideshow, with no upload screen, so anyone with the link can see and save the photos.", es: "Envía el enlace de la galería por texto, WhatsApp o redes, o cópialo. Abre una galería solo para ver, con la presentación y sin pantalla para subir fotos, así cualquiera con el enlace puede ver y guardar las fotos." },
   "tw.pub.t": { en: "After the event", es: "Después del evento" },
   "tw.pub.b": { en: "Tap Publish + notify and every guest who left an email gets a link to their photos. You can send it again later if more photos come in.", es: "Toca Publicar y notificar y cada invitado que dejó su correo recibe un enlace a sus fotos. Puedes enviarlo otra vez si llegan más fotos." },
 

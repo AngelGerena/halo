@@ -28,7 +28,7 @@ import { SponsorLine, SponsorRow } from "../components/Sponsor.jsx";
 import { leadExtras } from "../lib/leads.js";
 import VideoMessage from "../components/VideoMessage.jsx";
 import { notMessage } from "../lib/videoMessage.js";
-import { shareLink, galleryUrlFor } from "../lib/share.js";
+import { shareLink, galleryUrlFor, useAlbumLink } from "../lib/share.js";
 import { isBoomerangFile, uploadBoomerang } from "../lib/boomerang.js";
 import { BoomerangButton, MediaThumb } from "../components/BoomerangPlayer.jsx";
 
@@ -58,6 +58,8 @@ export default function EventPage() {
   const navigate = useNavigate();
   const { t, ev, lang } = useI18n();
   const [event, setEvent] = useState(null);
+  // "Share gallery" hands out the view-only gallery (no upload screen).
+  const albumLink = useAlbumLink(event && event.code ? event.code : "");
   // Is the person on this page the event's host (owner or co-host)? Then the
   // tab bar gets a Manage tab that goes straight back to this event's tools.
   const { user, session } = useAuth();
@@ -949,7 +951,7 @@ export default function EventPage() {
                 </p>
               </div>
               {tab === "gallery" && (
-                <button onClick={async () => { const name = ev(event, "name"); const r = await shareLink({ url: galleryUrlFor(event.code), title: name, text: t("sg.shareText").replace("{name}", name) }); if (r === "copied") alert(t("sg.copied") + "\n" + galleryUrlFor(event.code)); }}
+                <button onClick={async () => { const url = albumLink.url || galleryUrlFor(event.code); const name = ev(event, "name"); const r = await shareLink({ url, title: name, text: t("sg.shareText").replace("{name}", name) }); if (r === "copied") alert(t("sg.copied") + "\n" + url); }}
                   className="btn-soft" style={{ padding: "10px 16px", fontSize: 13, minHeight: 44 }}>{t("sg.share")}</button>
               )}
               {tab === "mine" && (
