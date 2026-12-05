@@ -2,11 +2,19 @@
 //
 //   GET  ?k=<album key>        -> public, no login. { event, photos, until }
 //                                 every kept + approved photo, oldest first.
+//   GET  ?code=<event code>    -> public. { url, over } the view-only link for
+//                                 an event, so anyone who already has the event
+//                                 code (guests, the /gallery page) can share the
+//                                 gallery without the upload screen. The code
+//                                 already opens every photo at /gallery/<code>,
+//                                 so this reveals nothing new; the key still
+//                                 can't be turned back into the event code.
 //   POST { eventId } (signed in as owner, co-host or admin)
 //                              -> { key, url } the private album link to share.
 import { createClient } from "@supabase/supabase-js";
 import { authenticate, ownsEventOrAdmin } from "./_auth.js";
-import { albumKey, albumUrl, readAlbumKey } from "./_album.js";
+import { albumKey, albumUrl, readAlbumKey, isOver } from "./_album.js";
+import { clientIp, overLimit, tooMany } from "./_ratelimit.js";
 import { RETAIN_DAYS, DAY_MS } from "./_retention.js";
 import { musicFor } from "../../src/lib/music.js";
 
@@ -37,6 +45,28 @@ export async function handler(event) {
   }
 
   if (event.httpMethod !== "GET") return json(405, { error: "Method not allowed" });
+
+  const qs = event.queryStringParameters || {};
+  if (qs.code != null && qs.k == null) {
+    const code = String(qs.code || "").trim();
+    if (!code || code.length > 64) return json(404, { error: "not_found" });
+    if (overLimit("album-code", clientIp(event), 60, 60 * 1000)) return tooMany();
+    const { data: ev, error } = await supabase.from("events").select("*").eq("code", code).maybeSingle();
+    if (error) return json(500, { error: "load_failed" });
+    if (!ev) return json(404, { error: "not_found" });
+    if (ev.closed_at) return json(410, { error: "closed" });
+    let last = null;
+    try {
+      const { data: p } = await supabase.from("photos").select("created_at").eq("event_id", ev.id)
+        .order("created_at", { ascending: false }).limit(1);
+      last = p && p[0] ? p[0].created_at : null;
+    } catch { /* treat as no recent photos */ }
+    let over = false;
+    try { over = isOver(ev, last); } catch { over = false; }
+    try { return json(200, { url: albumUrl(ev.id), over }); }
+    catch { return json(500, { error: "link_failed" }); }
+  }
+
   const eventId = readAlbumKey((event.queryStringParameters || {}).k);
   if (!eventId) return json(404, { error: "not_found" });
 

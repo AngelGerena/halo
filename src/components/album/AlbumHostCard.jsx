@@ -8,7 +8,9 @@ import { copyText } from "../../lib/share.js";
 //   events.cohost_mode: "auto" (default) | "album" | "tools"
 const MODES = [["auto", "alb.modeAuto"], ["album", "alb.modeAlbum"], ["tools", "alb.modeTools"]];
 
-export default function AlbumHostCard({ event, api, updateEvent, isCohost, onError }) {
+// hideLink: the view-only link is shown in the "Share the gallery" card above,
+// so this card only keeps the co-host choice (and shows nothing to co-hosts).
+export default function AlbumHostCard({ event, api, updateEvent, isCohost, onError, hideLink = false }) {
   const { t } = useI18n();
   const [url, setUrl] = useState("");
   const [linkErr, setLinkErr] = useState(false);
@@ -17,13 +19,14 @@ export default function AlbumHostCard({ event, api, updateEvent, isCohost, onErr
   const [saved, setSaved] = useState("");
 
   useEffect(() => {
+    if (hideLink) return undefined;
     let alive = true;
     setLinkErr(false);
     api.fn("album", { eventId: event.id })
       .then((j) => { if (alive) setUrl(j.url || ""); })
       .catch(() => { if (alive) setLinkErr(true); });
     return () => { alive = false; };
-  }, [event.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [event.id, hideLink]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function copy() {
     if (!url) return;
@@ -49,8 +52,11 @@ export default function AlbumHostCard({ event, api, updateEvent, isCohost, onErr
   });
   const btn = { minHeight: 44, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "9px 14px", borderRadius: 10, fontSize: 13, fontWeight: 700, textDecoration: "none", boxSizing: "border-box" };
 
+  if (hideLink && isCohost) return null;
+
   return (
     <div id="album-card" style={{ marginTop: 16, paddingTop: 14, borderTop: `1px solid ${C.line2}` }}>
+      {!hideLink && <>
       <div style={{ fontSize: 12, fontWeight: 700, color: C.text }}>{t("alb.hostTitle")}</div>
       <p style={{ fontSize: 11.5, color: C.second, margin: "4px 0 10px", lineHeight: 1.45 }}>{t("alb.hostHelp")}</p>
       {linkErr ? (
@@ -67,9 +73,10 @@ export default function AlbumHostCard({ event, api, updateEvent, isCohost, onErr
           </a>
         </div>
       )}
+      </>}
 
       {!isCohost && (
-        <div style={{ marginTop: 14 }}>
+        <div style={{ marginTop: hideLink ? 0 : 14 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <div style={{ fontSize: 12, fontWeight: 700, color: C.text }}>{t("alb.modeTitle")}</div>
             {saved && (

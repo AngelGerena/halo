@@ -5,8 +5,10 @@
 // live screen, so anything held for review or flagged stays out). It uses the
 // same "Story" album look as the private album (/album/:key): tap any photo
 // to see it big, swipe, save, share, slideshow with the event's music, save
-// all. On top of that, guests can heart photos and jump to "Add your photos".
-// No name or upload step in the way.
+// all. On top of that, guests can heart photos and, while the event is still
+// going, jump to "Add your photos". Once it's over that button goes away, and
+// "Share gallery" always hands out the view-only link (/album/<key>) so
+// whoever gets it sees just the photos, never the upload screen.
 import React, { useEffect, useState } from "react";
 import { RETAIN_DAYS, expiryFor } from "../lib/retention.js";
 import { useParams, useNavigate } from "react-router-dom";
@@ -14,7 +16,7 @@ import { supabase, publicUrl } from "../lib/supabase.js";
 import { fetchReactions, like, rxKey } from "../lib/reactions.js";
 import { useI18n } from "../lib/i18n.jsx";
 import { notMessage } from "../lib/videoMessage.js";
-import { galleryUrlFor } from "../lib/share.js";
+import { galleryUrlFor, useAlbumLink } from "../lib/share.js";
 import { musicFor } from "../lib/music.js";
 import AlbumView, { AlbumCenter, AlbumLoading } from "../components/album/AlbumView.jsx";
 
@@ -32,6 +34,7 @@ export default function EventGalleryPage() {
   const [music, setMusic] = useState(null);
   const [kinds, setKinds] = useState({});
   const [liked, setLiked] = useState(() => new Set());
+  const albumLink = useAlbumLink(code);
 
   useEffect(() => {
     let alive = true;
@@ -110,12 +113,12 @@ export default function EventGalleryPage() {
       items={photos}
       until={until ? new Date(until).toISOString() : null}
       music={music}
-      shareUrl={galleryUrlFor(event.code)}
+      shareUrl={albumLink.url || galleryUrlFor(event.code)}
       shareTextKey="sg.shareText" copiedKey="sg.copied" copyFailedKey="sg.copyFailed"
       kickerKey="sg.kicker" emptyKeys={["sg.empty.title", "sg.empty.sub"]}
       shareLabelKey="sg.share" untilKey="ret.guestUntil"
       hearts={{ kinds, liked, onLike }}
-      addYoursHref={`/e/${encodeURIComponent(event.code)}`}
+      addYoursHref={(albumLink.error || (albumLink.url && !albumLink.over)) ? `/e/${encodeURIComponent(event.code)}` : null}
     />
   );
 }
