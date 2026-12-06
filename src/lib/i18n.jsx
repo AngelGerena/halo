@@ -418,6 +418,8 @@ const STRINGS = {
   "dash.createSub": { en: "Wedding, quinceañera, church service or party", es: "Boda, quinceañera, servicio o fiesta" },
   "dash.wall": { en: "Live wall", es: "Pantalla" },
   "dash.copy": { en: "Copy", es: "Copiar" },
+  "dash.copyUpload": { en: "Upload link", es: "Enlace subir" },
+  "dash.copyFailedShort": { en: "Try again", es: "Reintentar" },
   "dash.copied": { en: "Copied", es: "Copiado" },
   "dash.photos": { en: "Photos", es: "Fotos" },
   "dash.guests": { en: "Guests", es: "Invitados" },
