@@ -19,7 +19,10 @@ export const PAGES = ["share", "photos", "tv", "video", "guests", "settings"];
 
 // hints: { share, photos, tv, video, guests, settings } -> one short line each
 // badges: { photos, guests } -> number shown on the tile when something waits
-export default function EventHomeTiles({ title, sub, coverUrl, coverPos, live, hints, badges = {}, onOpen }) {
+// onShareView: opens the share sheet with the view-only gallery link (no
+// upload screen), the link to send family and friends. shareViewReady is
+// false while that link is still loading.
+export default function EventHomeTiles({ title, sub, coverUrl, coverPos, live, hints, badges = {}, onOpen, onShareView, shareViewReady = true }) {
   const { t } = useI18n();
   return (
     <div style={{ marginTop: 12 }}>
@@ -36,6 +39,12 @@ export default function EventHomeTiles({ title, sub, coverUrl, coverPos, live, h
         .eht-tile b{display:block;font-size:15px;line-height:1.2}
         .eht-tile small{display:block;font-size:12px;color:${C.second};margin-top:3px;line-height:1.3}
         .eht-tile.hot small{color:rgba(255,255,255,.88)}
+        .eht-view{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;min-height:60px;padding:12px 14px;border-radius:16px;border:none;background:${C.gold};color:${C.ink};text-align:left;cursor:pointer;font:inherit}
+        .eht-view:disabled{opacity:.6;cursor:default}
+        .eht-view:focus-visible{outline:3px solid #fff;outline-offset:2px}
+        .eht-view svg{width:24px;height:24px;flex:none}
+        .eht-view b{display:block;font-size:15px;line-height:1.2}
+        .eht-view small{display:block;font-size:12px;opacity:.8;margin-top:2px;line-height:1.3}
         .eht-badge{position:absolute;top:10px;right:10px;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:${C.gold};color:#1a0d00;font-size:12px;font-weight:800;display:grid;place-items:center}
       `}</style>
       <div className="eht-hero">
@@ -51,6 +60,15 @@ export default function EventHomeTiles({ title, sub, coverUrl, coverPos, live, h
           {sub && <div style={{ fontSize: 12.5, color: "rgba(255,255,255,.85)" }}>{sub}</div>}
         </div>
       </div>
+      {onShareView && (
+        <button type="button" id="tile-share-view" className="eht-view" onClick={onShareView} disabled={!shareViewReady}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v13" /><path d="M7 8l5-5 5 5" /><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></svg>
+          <span>
+            <b>{t("sg.viewBtn")}</b>
+            <small>{shareViewReady ? t("sg.viewSub") : t("sg.preparing")}</small>
+          </span>
+        </button>
+      )}
       <div className="eht-grid" role="list">
         {PAGES.map((p) => (
           <button key={p} type="button" role="listitem" id={`tile-${p}`} className={"eht-tile" + (p === "share" ? " hot" : "")} onClick={() => onOpen(p)}>

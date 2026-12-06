@@ -953,7 +953,9 @@ export function EventDetail({ event: eventProp, api, back }) {
               guests: t("tiles.guests.h"),
               settings: t("tiles.settings.h"),
             }}
-            onOpen={openPage} />
+            onOpen={openPage}
+            onShareView={shareGallery}
+            shareViewReady={!!shareUrl} />
         );
       })()}
       {isPhone && page && (
@@ -1126,7 +1128,7 @@ export function EventDetail({ event: eventProp, api, back }) {
             )}
             <button className="hqb-tool" onClick={async () => { markReady("qr"); const { openTableCard } = await import("../lib/tableCard.js"); openTableCard({ eventName: ev(event, "name"), subline: [ev(event, "host"), ev(event, "event_date")].filter(Boolean).join(" · "), eventUrl, code: event.code }); }}
               data-hint={t("hint.card")}>{t("admin.tableCardShort")}</button>
-            <button className="hqb-tool" data-hint={t("hint.copy")} onClick={() => { navigator.clipboard?.writeText(eventUrl); markReady("qr"); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1800); }}>{linkCopied ? t("admin.copied") : t("admin.copyLink")}</button>
+            <button className="hqb-tool" data-hint={t("hint.copy")} onClick={() => { navigator.clipboard?.writeText(eventUrl); markReady("qr"); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 1800); }}>{linkCopied ? t("admin.copied") : t("admin.copyUploadLink")}</button>
           </div>
         </div>
         <div className="hqb-rest">
