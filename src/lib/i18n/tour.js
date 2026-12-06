@@ -144,7 +144,7 @@ export default {
   "tw.d.event.b": { en: "Each card shows the photo and guest count, whether it's live, and when the gallery closes.", es: "Cada tarjeta muestra fotos e invitados, si está en vivo y cuándo cierra la galería." },
   "tw.d.event.m": { en: "Your first event shows up here as soon as you create it.", es: "Tu primer evento aparece aquí en cuanto lo crees." },
   "tw.d.btns.t": { en: "Quick actions", es: "Acciones rápidas" },
-  "tw.d.btns.b": { en: "Manage opens everything for that event. Live wall opens the photo screen. Share gallery sends the view-only gallery with the slideshow. Upload link copies the link guests use to add photos.", es: "Administrar abre todo de ese evento. Pantalla abre las fotos en pantalla. Compartir galería envía la galería solo para ver, con la presentación. Enlace subir copia el enlace que usan los invitados para subir fotos." },
+  "tw.d.btns.b": { en: "Manage opens everything for that event. Live wall opens the photo screen. Share photos to view sends the view-only gallery with the slideshow. Upload link copies the link guests use to add photos.", es: "Administrar abre todo de ese evento. Pantalla abre las fotos en pantalla. Compartir fotos para ver envía la galería solo para ver, con la presentación. Enlace subir copia el enlace que usan los invitados para subir fotos." },
   "tw.d.help.t": { en: "Help is always here", es: "La ayuda siempre está aquí" },
   "tw.d.help.b": { en: "Tap Help to replay this tour or turn tips off. Open an event and you'll get a full walkthrough of everything inside.", es: "Toca Ayuda para repetir este recorrido o apagar los consejos. Abre un evento y verás un recorrido completo de todo lo que tiene." },
 

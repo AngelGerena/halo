@@ -1102,16 +1102,6 @@ export function EventDetail({ event: eventProp, api, back }) {
           <div style={{ fontSize: 11, color: C.gold, fontWeight: 700, letterSpacing: 1.5, textTransform: "uppercase" }}>{event.code}{isRecurring ? ` · ${t("admin.session")} ${currentSession || today()}` : ""}</div>
           <h2 className="serif" style={{ fontSize: 30, color: C.text, margin: "4px 0 2px" }}>{ev(event, "name")}</h2>
           <p style={{ color: C.second, margin: 0 }}>{[ev(event, "host"), ev(event, "event_date")].filter(Boolean).join(" · ")}</p>
-          {/* Up top so it's the first share button a host sees on a phone:
-              the view-only gallery (photos + slideshow), never the upload page. */}
-          <div id="quick-share-gallery" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: 12 }}>
-            <button type="button" onClick={shareGallery} disabled={!shareUrl}
-              style={{ minHeight: 44, background: C.gold, color: C.ink, border: "none", padding: "9px 16px", borderRadius: 999, fontSize: 14, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, opacity: shareUrl ? 1 : 0.6, cursor: shareUrl ? "pointer" : "default" }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v13" /><path d="M7 8l5-5 5 5" /><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></svg>
-              {galCopied ? t("admin.copied") : t("sg.share")}
-            </button>
-            <span style={{ fontSize: 12, color: C.second, lineHeight: 1.35, minWidth: 0, flex: "1 1 160px" }}>{t("sg.quickHelp")}</span>
-          </div>
           <EditEventDetails event={event} save={updateEvent}
             translate={async (items) => (await api.fn("translate", { items })).translations}
             onSaved={(u) => { setEvent((e) => ({ ...e, ...u })); dlg.toast(t("edit.done"), "success"); }} />

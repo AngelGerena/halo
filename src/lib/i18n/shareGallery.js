@@ -27,7 +27,6 @@ export default {
   "sg.viewBtn": { en: "Share photos to view", es: "Compartir fotos para ver" },
   "sg.viewSub": { en: "For family and friends. View only, no adding photos.", es: "Para familia y amigos. Solo para ver, sin agregar fotos." },
   "sg.hostHelp": { en: "A view-only link to everyone's photos: tap to enlarge, play the slideshow, save and share. No upload screen and no account needed. Send it to the guests, the family, or post it.", es: "Un enlace solo para ver las fotos de todos: tocar para ampliar, ver la presentación, guardar y compartir. Sin pantalla para subir fotos y sin cuenta. Envíalo a los invitados, a la familia o publícalo." },
-  "sg.quickHelp": { en: "View-only: photos and slideshow, no upload screen.", es: "Solo para ver: fotos y presentación, sin pantalla para subir." },
   "sg.preparing": { en: "Getting your link…", es: "Preparando tu enlace…" },
   "sg.linkError": { en: "We couldn't get the gallery link. Check your connection and try again.", es: "No pudimos obtener el enlace de la galería. Revisa tu conexión e inténtalo de nuevo." },
   "sg.copyLink": { en: "Copy link", es: "Copiar enlace" },

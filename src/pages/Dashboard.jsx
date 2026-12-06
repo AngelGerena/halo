@@ -230,7 +230,7 @@ function Poster({ e, info, onOpen, galleryUrl = "" }) {
           <button className="ps-btn a" onClick={onOpen}>{t("dash.manage")}</button>
           <a className="ps-btn g" href={`/live/${e.code}`} target="_blank" rel="noreferrer">{I.play}{t("dash.wall")}</a>
           <button className="ps-btn g ps-gal" onClick={shareGallery} disabled={!galleryUrl} aria-live="polite" style={{ opacity: galleryUrl ? 1 : 0.6 }}>
-            {galNote === "copied" ? I.check : I.share}{galNote === "copied" ? t("dash.copied") : galNote === "failed" ? t("dash.copyFailedShort") : t("sg.share")}
+            {galNote === "copied" ? I.check : I.share}{galNote === "copied" ? t("dash.copied") : galNote === "failed" ? t("dash.copyFailedShort") : t("sg.viewBtn")}
           </button>
           <button className="ps-btn g" onClick={copy} aria-live="polite">{copied ? I.check : I.link}{copied ? t("dash.copied") : t("dash.copyUpload")}</button>
         </div>
